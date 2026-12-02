@@ -16,10 +16,15 @@ using UnityEngine.XR.Management;
 public static class AndroidBuild
 {
     const string ScenePath = "Assets/Scenes/Main.unity";
-    const string ApkPath = "Build/TerrainXCapture.apk";
 
     [MenuItem("TerrainX/Build Android APK")]
-    public static void Build()
+    public static void Build() => BuildApk("Build/TerrainXCapture.apk", BuildOptions.Development);
+
+    /// <summary>The APK to share: no development label or on-screen console.</summary>
+    [MenuItem("TerrainX/Build Release APK")]
+    public static void BuildRelease() => BuildApk("Build/TerrainXCapture-release.apk", BuildOptions.None);
+
+    static void BuildApk(string apkPath, BuildOptions options)
     {
         EnableArCore();
         if (!File.Exists(ScenePath)) CreateScene();
@@ -39,9 +44,9 @@ public static class AndroidBuild
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
             scenes = new[] { ScenePath },
-            locationPathName = ApkPath,
+            locationPathName = apkPath,
             target = BuildTarget.Android,
-            options = BuildOptions.Development
+            options = options
         });
 
         if (report.summary.result != BuildResult.Succeeded)
