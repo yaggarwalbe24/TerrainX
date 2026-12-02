@@ -40,6 +40,15 @@ Open `CameraRenderer` in Unity, open `Assets/Scenes/SampleScene`, press **Play**
 | C | Clear the map |
 | - and = | Point size |
 | F | Reset the view |
+| G | Switch between soft splats and hard points |
+| V | Filters on or off, for comparison |
+| [ and ] | Lower or raise the confidence filter |
+| , and . | Shorter or longer range |
+| 1, 2, 3 | How many depth frames must see a point before it shows |
+
+Soft splats are drawn live from the depth points. They are **not** trained Gaussian splatting.
+
+The viewer starts with confidence 100, 2 sightings and a 3 m range. Changing a filter rebuilds the map from the packets already received (the latest 200,000), with a short pause on long scans. If a map looks too thin, lower the confidence or press 1.
 
 ## 3. Phone
 
