@@ -22,7 +22,7 @@ Terrain exploration projects tend to be either simulations on preloaded terrain,
 - Capture depth, color and position with an Android phone
 - Stream the data through a relay server
 - Reconstruct the environment live in Unity
-- Record scans and replay them (planned)
+- Record scans without a network and replay them later
 
 ---
 
@@ -48,7 +48,8 @@ flowchart LR
 | Live colored point cloud, phone to Unity over Wi-Fi | Working prototype |
 | Packet format with Go and C# tests | Done |
 | Synthetic room sender for testing without a phone | Done |
-| Recording and replay, session storage (PostgreSQL) | Planned |
+| Cave mode: record scan and video offline, send or replay later | Working prototype |
+| Session storage (PostgreSQL) and playback controls | Planned |
 | Gaussian splat rendering | Planned |
 | Latency, packet loss and accuracy measurements | Not yet measured |
 
@@ -76,7 +77,7 @@ See [DEMO.md](DEMO.md) for the full steps and troubleshooting. In short:
 1. In the `relay` folder, run `go run ./cmd/relay`.
 2. Open `CameraRenderer` in Unity, open `Assets/Scenes/SampleScene` and press **Play**.
 3. Build `CaptureApp` (menu **TerrainX > Build Android APK**) and install it on the phone.
-4. In the app, enter the computer's IP address and tap **START**.
+4. In the app, enter the computer's IP address and tap **LIVE**. Without a network, tap **RECORD** and send the scan later.
 
 Without a phone, run `go run ./cmd/fakesender -addr 127.0.0.1:5000` in a second terminal to stream the synthetic room.
 

@@ -4,7 +4,7 @@ Written 2 December 2026. Use this to build the presentation and to follow the bu
 
 ## 0. Read this first
 
-- **Status (2 December, 11 pm): first live scan works.** A Galaxy S24 sent coloured points over Wi-Fi through the Go relay to the Unity viewer. In a short test the map reached about 21,000 points, with updates of roughly 4 to 9 frames per second reaching the relay and no rejected packets. Latency, loss and accuracy are not measured. Recording, replay and Gaussian splatting are not built. Demo: 3 December. Run steps are in [DEMO.md](DEMO.md). First scan: [viewer_first_real_scan.png](Diagrams/viewer_first_real_scan.png).
+- **Status (2 December, 11 pm): first live scan works.** A Galaxy S24 sent coloured points over Wi-Fi through the Go relay to the Unity viewer. In a short test the map reached about 21,000 points, with updates of roughly 4 to 9 frames per second reaching the relay and no rejected packets. Latency, loss and accuracy are not measured. Offline recording and replay work (section 4.5); PostgreSQL storage, playback controls and Gaussian splatting are not built. Demo: 3 December. Run steps are in [DEMO.md](DEMO.md). First scan: [viewer_first_real_scan.png](Diagrams/viewer_first_real_scan.png).
 - **Present unbuilt features as planned.** There are no latency or reconstruction accuracy results.
 - **Fake stream test (2 December, one laptop, no Wi-Fi):** 200 of 200 synthetic frames arrived complete at 10 per second, about 12.1 Mbit/s.
 - **First measured result (2 December, Galaxy S24):** ARCore depth is supported, with 160×90 depth images at about 30 per second. The share of pixels with depth was mostly between about 25% and 90% in a short handheld test.
@@ -84,6 +84,9 @@ Each UDP packet is at most 1200 bytes and can be decoded on its own, so a lost p
 | Each point | x, y, z in millimetres relative to the camera (16-bit), RGB, confidence | 10 bytes |
 
 **Data rate:** the test phone gives 160×90 depth frames. At 10 frames per second with every pixel kept, that is 114 points per packet and 127 packets per frame. The fake stream measured about 12.1 Mbit/s between programs on one laptop; Wi-Fi is not yet tested. Ten minutes of recording would be roughly 900 MB (estimate), so raw points go in files and PostgreSQL holds only session details.
+
+### 4.5 Cave mode (added 3 December)
+Without a network, the app saves the point packets and a camera video (ARCore session recording, 640×480 H.264) on the phone. Later it sends the saved scan, or the laptop replays a copied file. Tested indoors: recording, video, replay from the laptop and sending from the phone all worked. In one 13-second test the scan and video together took about 19 MB. Not tested in a cave or in the dark; ARCore needs light.
 
 ## 5. Gaussian splatting
 

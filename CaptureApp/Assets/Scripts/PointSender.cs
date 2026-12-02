@@ -25,7 +25,7 @@ public class PointSender : MonoBehaviour
 
     readonly PacketPoint[] points = new PacketPoint[160 * 90 * 4];
     string host = "";
-    string status = "Enter the laptop's IP address, then tap START.";
+    string status = "Enter the laptop's IP address, then tap LIVE. No network? Tap RECORD.";
     bool sending;
     uint session, frame;
     float nextCapture;
@@ -36,10 +36,12 @@ public class PointSender : MonoBehaviour
     BlockingCollection<List<byte[]>> queue;
     Thread thread;
     TouchScreenKeyboard keyboard;
+    ScanRecorder recorder;
 
     void Start()
     {
         Screen.orientation = ScreenOrientation.Portrait;
+        recorder = gameObject.AddComponent<ScanRecorder>();
         host = PlayerPrefs.GetString(HostKey, "");
         session = (uint)Guid.NewGuid().GetHashCode();
     }
@@ -48,18 +50,28 @@ public class PointSender : MonoBehaviour
 
     void OnApplicationPause(bool paused)
     {
-        if (paused) StopSending();
+        if (!paused) return;
+        StopSending();
+        if (recorder == null) return;
+        recorder.StopRecording();
+        recorder.CancelUpload();
+    }
+
+    bool TryGetAddress(out IPAddress address)
+    {
+        if (!IPAddress.TryParse(host.Trim(), out address) || address.AddressFamily != AddressFamily.InterNetwork)
+        {
+            status = "That is not an IP address, for example 192.168.1.20";
+            return false;
+        }
+        PlayerPrefs.SetString(HostKey, host.Trim());
+        PlayerPrefs.Save();
+        return true;
     }
 
     void StartSending()
     {
-        if (!IPAddress.TryParse(host.Trim(), out IPAddress address) || address.AddressFamily != AddressFamily.InterNetwork)
-        {
-            status = "That is not an IP address, for example 192.168.1.20";
-            return;
-        }
-        PlayerPrefs.SetString(HostKey, host.Trim());
-        PlayerPrefs.Save();
+        if (recorder.IsUploading || !TryGetAddress(out IPAddress address)) return;
 
         client = new UdpClient();
         client.Connect(address, port);
@@ -70,7 +82,8 @@ public class PointSender : MonoBehaviour
         thread.Start();
         sendErrors = 0;
         sending = true;
-        status = $"Sending to {address}:{port}";
+        status = $"LIVE to {address}";
+        recorder.ClearMessage();
     }
 
     void StopSending()
@@ -104,7 +117,7 @@ public class PointSender : MonoBehaviour
             host = keyboard.text;
             if (keyboard.status != TouchScreenKeyboard.Status.Visible) keyboard = null;
         }
-        if (!sending || Time.unscaledTime < nextCapture || ARSession.state != ARSessionState.SessionTracking) return;
+        if (!(sending || recorder.IsRecording) || Time.unscaledTime < nextCapture || ARSession.state != ARSessionState.SessionTracking) return;
         if (!occlusion.TryAcquireRawEnvironmentDepthCpuImage(out XRCpuImage depth)) return;
         using (depth)
         {
@@ -211,7 +224,8 @@ public class PointSender : MonoBehaviour
             PointPacket.Encode(header, new ReadOnlySpan<PacketPoint>(points, first, n), data);
             packets.Add(data);
         }
-        queue.TryAdd(packets); // drop the frame if the network is behind
+        recorder.Write(packets);
+        if (sending) queue.TryAdd(packets); // drop the frame if the network is behind
     }
 
     void OnGUI()
@@ -225,13 +239,32 @@ public class PointSender : MonoBehaviour
         if (GUI.Button(new Rect(20, top, width, row), "Laptop IP: " + (host.Length > 0 ? host : "tap to enter"), button) && !sending)
             keyboard = TouchScreenKeyboard.Open(host, TouchScreenKeyboardType.NumbersAndPunctuation);
 
-        if (GUI.Button(new Rect(20, top + row + 10, width * 0.55f, row), sending ? "STOP" : "START", button))
+        float half = (width - 10) / 2f;
+        if (GUI.Button(new Rect(20, top + row + 10, half, row), sending ? "STOP" : "LIVE", button))
         {
             if (sending) StopSending();
             else StartSending();
         }
+        if (GUI.Button(new Rect(30 + half, top + row + 10, half, row), recorder.IsRecording ? "STOP REC" : "RECORD", button))
+        {
+            if (recorder.IsRecording) recorder.StopRecording();
+            else recorder.StartRecording();
+        }
+        if (GUI.Button(new Rect(20, top + 2 * row + 20, width, row), recorder.IsUploading ? "CANCEL SENDING" : "SEND SAVED SCAN", button))
+        {
+            if (recorder.IsUploading) recorder.CancelUpload();
+            else if (!sending && !recorder.IsRecording && TryGetAddress(out IPAddress address)) recorder.Upload(address, port);
+        }
 
-        string detail = sending ? $"{status}\nframe {frame}, {lastPoints} points, errors {sendErrors}" : status;
-        GUI.Box(new Rect(20, top + 2 * row + 20, width * 0.55f, row * 1.8f), detail, box);
+        string detail;
+        if (sending)
+        {
+            detail = $"{status}\nframe {frame}, {lastPoints} points\nerrors {sendErrors}";
+            if (recorder.IsRecording) detail += "\n" + recorder.Detail;
+        }
+        else if (recorder.Detail.Length > 0 && !status.StartsWith("That is not")) detail = recorder.Detail;
+        else detail = status;
+        box.fontSize = font * 3 / 4; // smaller than the buttons, so several lines fit
+        GUI.Box(new Rect(20, top + 3 * row + 30, width * 0.55f, row * 2.2f), detail, box);
     }
 }

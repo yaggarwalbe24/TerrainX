@@ -54,6 +54,10 @@ The 16-bit range is about ±32.7 m. Senders drop points outside it.
 - its length is not exactly 56 + 10 × point count,
 - position or rotation is not finite, or the rotation's squared length is outside 0.98 to 1.02.
 
+## Saved scans (.txrec)
+
+Cave mode stores the packets in a file: for each one, a 2-byte little-endian length followed by the packet. A record cut off at the end of the file is ignored. Replaying assigns a new session id so the viewer starts a new map.
+
 ## Ports (planned)
 
 | Port | Use |

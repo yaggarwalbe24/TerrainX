@@ -8,7 +8,7 @@ Phone (TerrainX Capture) --Wi-Fi, UDP 5000--> Relay (laptop) --UDP 5001--> Unity
 
 The phone and laptop must be able to reach each other. This worked on the `EACCESS 23` Wi-Fi on 2 December. On another network, if the relay receives nothing, use the **phone's hotspot** and try turning off VPNs such as Cloudflare WARP.
 
-Switching away from the phone app stops the stream; tap **START** again.
+Switching away from the phone app stops the stream; tap **LIVE** again.
 
 ## 1. Relay
 
@@ -46,8 +46,28 @@ Open `CameraRenderer` in Unity, open `Assets/Scenes/SampleScene`, press **Play**
 1. Open **TerrainX Capture** and allow the camera.
 2. Wait for `AR session: SessionTracking`.
 3. Tap **Laptop IP**, type the address the relay printed, and close the keyboard.
-4. Tap **START**.
+4. Tap **LIVE**.
 5. Move slowly, pointing at textured things from 0.5 to 4 m away.
+
+## Cave mode (no network)
+
+1. In the phone app tap **RECORD**. The scan and a camera video are saved on the phone.
+2. Move slowly with good light, then tap **STOP REC**. Switching away from the app also ends the recording.
+3. Back on a network, with the relay and viewer running, enter the laptop IP and tap **SEND SAVED SCAN**. This sends the most recent recording at its original pace.
+
+To copy all recordings and videos to the laptop over USB or wireless debugging:
+
+```powershell
+cd D:\Projects\TerrainX; .\pull-scans.ps1
+```
+
+To replay a copied scan (use its folder name):
+
+```powershell
+cd D:\Projects\TerrainX\relay; go run ./cmd/replay -file ..\recordings\FOLDER\scan.txrec
+```
+
+ARCore needs light to track and to estimate depth, so a real cave would need a strong lamp. Cave mode has not been tested in a cave or in the dark.
 
 ## Backup without the phone
 
@@ -67,7 +87,7 @@ This streams a **synthetic** room. Say so if you show it.
 
 | Symptom | Check |
 |---|---|
-| Relay prints nothing after START | Same network? Correct IP? Firewall allowed? VPN off? |
+| Relay prints nothing after LIVE | Same network? Correct IP? Firewall allowed? VPN off? |
 | Relay shows packets, viewer says waiting | Is Unity in Play mode? Is another program using port 5001? |
 | Phone says sending but 0 points | Move the phone; avoid blank walls and darkness |
 | Map looks doubled or smeared | Tracking drifted: press C and scan again, more slowly |
