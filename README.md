@@ -1,9 +1,11 @@
-# TerrainX: Real-Time Rover-Based Terrain Sensing and Reconstruction System
+# TerrainX: Real-Time Phone-Based Terrain Sensing and Reconstruction
+
+**Point a phone at unknown terrain and watch it being reconstructed live in 3D.**
 
 ## Team
-- Apoorv Singhal, CSED — Unity, OpenGL, C#, GPU rendering  
-- Yash Aggarwal, CSED — Backend systems, networking, Django  
-- Divit Malhotra, CSED — Embedded systems, robotics, hardware integration  
+- Apoorv Singhal, CSED
+- Yash Aggarwal, CSED
+- Divit Malhotra, CSED
 
 ---
 
@@ -11,260 +13,104 @@
 
 Inspired by ISRO's **Bharatiya Antariksh Hackathon (BAH) 2026**, particularly challenges involving terrain analysis and planetary exploration.
 
-TerrainX evolves beyond static simulations into a **live sensing and reconstruction system**, where a rover actively explores and digitizes unknown environments in real time.
-
----
-
 ## Problem Statement
 
-Existing rover systems typically fall into two categories:
-
-- **Simulation-based systems** relying on preloaded terrain  
-- **Physical prototypes** with limited sensing and no real-time visualization  
-
-There is no accessible system that:
-
-- explores **unknown terrain in the real world**
-- captures spatial data in real time  
-- reconstructs the environment dynamically  
-- enables remote visualization and replay  
-
----
+Terrain exploration projects tend to be either simulations on preloaded terrain, or hardware prototypes with limited sensing and no real-time visualization. TerrainX aims to be an accessible, low-cost system that scans real unknown terrain, reconstructs it live, and lets someone view it remotely.
 
 ## Objective
 
-To build a system where:
-
-- A rover navigates **unknown terrain**  
-- Sensors capture spatial and environmental data  
-- Data is streamed in real time via a backend  
-- A simulation reconstructs the terrain live  
-- Traverses are stored and replayable  
-
----
-
-## Project Description
-
-TerrainX is a **real-time terrain sensing and reconstruction platform** powered by a physical rover.
-
-- A rover equipped with **LiDAR and/or depth sensors** explores unknown terrain  
-- A **companion compute unit** processes sensor data  
-- Data is streamed using **TCP/UDP networking**  
-- A **Django backend** relays and logs the data  
-- A **Unity standalone application** reconstructs and visualizes the environment in real time  
-
-The system transforms physical exploration into a **live, digital reconstruction pipeline**.
-
----
-
-## USP
-
-**“A rover that discovers unknown terrain and reconstructs it live in a simulation.”**
-
-Key differentiators:
-
-- **Active sensing** — no preloaded terrain  
-- **Hardware-driven reconstruction** — real-world data, not simulation  
-- **Low-latency pipeline** — TCP/UDP communication  
-- **GPU-accelerated visualization** — real-time rendering in Unity  
+- Capture depth, color and position with an Android phone
+- Stream the data through a relay server
+- Reconstruct the environment live in Unity
+- Record scans and replay them (planned)
 
 ---
 
 ## System Architecture
 
-``` id="terrainx-arch"
-LiDAR / Depth Camera
-        ↓
-Onboard Compute Unit (Raspberry Pi / Jetson)
-        ↓
-TCP / UDP (WiFi)
-        ↓
-Django Backend (Relay + Logging)
-        ↓
-TCP / UDP
-        ↓
-Unity Standalone Simulation (Reconstruction)
-        ↓
-PostgreSQL (session storage)
+```mermaid
+flowchart LR
+    A[Android capture app<br/>ARCore depth + pose] -->|UDP 5000| R[Go relay]
+    R -->|UDP 5001| V[Unity viewer<br/>live 3D point map]
 ```
 
----
+| Part | Folder | What it does |
+|---|---|---|
+| Capture app | [`CaptureApp`](CaptureApp) | Unity AR Foundation app that turns ARCore depth frames into colored points and sends them |
+| Relay | [`relay`](relay) | Go server that validates packets and forwards them to viewers |
+| Viewer | [`CameraRenderer`](CameraRenderer) | Unity desktop app that merges points into a voxel map and draws it on the GPU |
+| Protocol | [`protocol`](protocol) | Packet format and the C# package shared by both Unity projects |
 
-## Gantt Chart
+## Current Status (December 2026)
 
-![Gantt Chart](Diagrams/gantt_chart.png)
+| Feature | Status |
+|---|---|
+| Live colored point cloud, phone to Unity over Wi-Fi | Working prototype |
+| Packet format with Go and C# tests | Done |
+| Synthetic room sender for testing without a phone | Done |
+| Recording and replay, session storage (PostgreSQL) | Planned |
+| Gaussian splat rendering | Planned |
+| Latency, packet loss and accuracy measurements | Not yet measured |
 
----
+### First live scan (Samsung Galaxy S24)
 
-## Use Case Diagram
+![First live scan](Diagrams/viewer_first_real_scan.png)
 
-![Use Case Diagram](Diagrams/use_case.png)
+### Synthetic test room (not a real scan)
 
----
-
-## Data Flow Diagrams
-
-### Level 0
-
-![DFD0](Diagrams/DFD0.png)
-
-### Level 1
-
-![DFD1](Diagrams/DFD1.png)
-
----
-
-## System Components
-
-### 1. Sensing Layer
-
-Primary sensors:
-
-- **2D LiDAR (recommended baseline)**
-  - Distance + angle measurements  
-  - Enables real-time point cloud mapping  
-
-Optional sensors:
-
-- **Depth camera** → richer spatial reconstruction  
-- **360 camera** → visual context (non-geometric)  
+![Synthetic test room](Diagrams/viewer_synthetic_room.png)
 
 ---
 
-### 2. Compute Layer
+## Requirements
 
-A companion system (Raspberry Pi / Jetson Nano):
+- Unity 6000.6.4f1 with Android Build Support
+- Go 1.27 or later
+- An Android phone that [supports the ARCore Depth API](https://developers.google.com/ar/devices)
+- Phone and computer on a network where they can reach each other
 
-Responsibilities:
+## Running It
 
-- Interface with sensors  
-- Preprocess and filter data  
-- Convert to structured format  
-- Timestamp and packetize  
-- Stream over TCP/UDP  
+See [DEMO.md](DEMO.md) for the full steps and troubleshooting. In short:
 
-This layer is essential due to limitations of microcontrollers.
+1. In the `relay` folder, run `go run ./cmd/relay`.
+2. Open `CameraRenderer` in Unity, open `Assets/Scenes/SampleScene` and press **Play**.
+3. Build `CaptureApp` (menu **TerrainX > Build Android APK**) and install it on the phone.
+4. In the app, enter the computer's IP address and tap **START**.
 
----
-
-### 3. Communication Layer
-
-Custom networking:
-
-- **UDP**
-  - High-frequency telemetry streaming  
-  - Low latency  
-  - Accepts packet loss  
-
-- **TCP**
-  - Reliable communication  
-  - Session control and replay  
-
----
-
-### 4. Backend Layer (Django)
-
-Acts as a **relay and persistence layer**.
-
-Responsibilities:
-
-- Receive incoming data streams  
-- Broadcast to Unity clients  
-- Store telemetry for replay  
-- Manage sessions  
-
-Note: No heavy data processing is performed here.
-
----
-
-### 5. Digital Reconstruction Layer (Unity Standalone)
-
-A GPU-accelerated application responsible for:
-
-- Receiving live sensor data  
-- Rendering:
-  - LiDAR point clouds  
-  - Depth-based geometry  
-- Updating environment dynamically  
-- Supporting replay and visualization  
-
----
-
-## Data Pipeline
-
-``` id="terrainx-pipeline"
-Sensor → Preprocessing → Packetization → TCP/UDP → Backend Relay → Unity Reconstruction
-```
-
----
-
-## Backend Complexity (Interview Framing)
-
-TerrainX introduces challenges in:
-
-1. Handling high-frequency UDP streams  
-2. Managing packet loss and ordering  
-3. Broadcasting real-time data to clients  
-4. Storing large time-series datasets  
-5. Supporting replay functionality  
+Without a phone, run `go run ./cmd/fakesender -addr 127.0.0.1:5000` in a second terminal to stream the synthetic room.
 
 ---
 
 ## Evaluation Criteria
 
-### Primary Metric
+| Metric | Target or measure |
+|---|---|
+| End-to-end latency | 300–500 ms or less (target) |
+| Packet loss | Percentage of packets missing |
+| Reconstruction accuracy | Map distances compared with tape measurements |
+| Frame consistency | Viewer frame rate and its variation |
+| Throughput and stability | Sustained data rate over a long run |
 
-- **End-to-end latency**
-  - Target: ≤ 300–500 ms  
-
-### Secondary Metrics
-
-- Packet loss rate  
-- Reconstruction accuracy  
-- Frame consistency  
-- Throughput under load  
-- System stability  
-
----
-
-## Deliverables
-
-### Initial
-
-- Rover with LiDAR sensor  
-- Compute unit streaming structured data  
-- Backend relay server  
-- Unity point cloud visualization  
-
-### Advanced
-
-- Depth-based reconstruction  
-- Multi-client viewing  
-- Replay interface  
-- Sensor fusion  
-- Improved spatial accuracy  
-
----
-
-## Risks & Mitigations
+## Risks and Mitigations
 
 | Risk | Mitigation |
-|------|------------|
-| High data volume | downsampling, compression |
-| UDP packet loss | interpolation, smoothing |
-| Processing bottlenecks | offload to compute unit |
-| Reconstruction complexity | start with LiDAR |
-| Hardware limitations | modular system design |
+|---|---|
+| Noisy depth, or little depth on blank walls | Confidence filtering, textured surfaces, good light |
+| Position tracking drift | Slow, steady movement and short scans |
+| High data volume | Voxel merging, range and confidence limits |
+| UDP packet loss | Packets decode independently; later frames fill gaps |
 
 ---
 
-## Summary
+## Future Scope: Rover
 
-TerrainX is a **real-time, hardware-driven terrain reconstruction system** where:
+The main intended use of TerrainX is **exploring unknown territories**. In future, the phone or dedicated sensors could be mounted on a rover that enters places which are unsafe or hard for people to reach, while an operator watches the 3D map build remotely. Possible extensions include remote or autonomous driving, LiDAR, sensor fusion, onboard computing and longer-range communication.
 
-- A rover **explores unknown environments**  
-- Sensors capture **live spatial data**  
-- A backend relays and logs the data  
-- A Unity simulation **reconstructs the terrain in real time**  
+The rover is not part of the current project; it was dropped because of budget.
 
-It bridges the gap between **physical exploration and digital visualization**, enabling live understanding of unknown environments.
+The diagrams in [`Diagrams`](Diagrams) other than the two viewer screenshots show the original rover-based design.
+
+## More
+
+[context.md](context.md) holds the build plan, packet details and presentation notes.

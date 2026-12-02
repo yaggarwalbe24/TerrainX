@@ -4,13 +4,13 @@ Written 2 December 2026. Use this to build the presentation and to follow the bu
 
 ## 0. Read this first
 
-- **Status (2 December, 11 pm): first live scan works.** A Galaxy S24 sent coloured points over Wi-Fi through the Go relay to the Unity viewer. In a short test the map reached about 21,000 points, with updates of roughly 4 to 9 frames per second reaching the relay and no rejected packets. Latency, loss and accuracy are not measured. Recording, replay and Gaussian splatting are not built. Demo: 3 December. Run steps are in [DEMO.md](DEMO.md). Nothing is committed yet. First scan: [viewer_first_real_scan.png](Diagrams/viewer_first_real_scan.png).
+- **Status (2 December, 11 pm): first live scan works.** A Galaxy S24 sent coloured points over Wi-Fi through the Go relay to the Unity viewer. In a short test the map reached about 21,000 points, with updates of roughly 4 to 9 frames per second reaching the relay and no rejected packets. Latency, loss and accuracy are not measured. Recording, replay and Gaussian splatting are not built. Demo: 3 December. Run steps are in [DEMO.md](DEMO.md). First scan: [viewer_first_real_scan.png](Diagrams/viewer_first_real_scan.png).
 - **Present unbuilt features as planned.** There are no latency or reconstruction accuracy results.
 - **Fake stream test (2 December, one laptop, no Wi-Fi):** 200 of 200 synthetic frames arrived complete at 10 per second, about 12.1 Mbit/s.
 - **First measured result (2 December, Galaxy S24):** ARCore depth is supported, with 160×90 depth images at about 30 per second. The share of pixels with depth was mostly between about 25% and 90% in a short handheld test.
 - **The schedule has slipped.** The [Gantt chart](Diagrams/gantt_chart.png) shows the final demo in the week of 6 December 2026. It needs updating.
 - **The rover has been dropped because of budget.** The final project uses only an Android phone camera. The rover appears only under future scope (section 9).
-- **The README and diagrams are out of date.** They still describe the rover design (see section 3).
+- **The README matches the phone-only design (updated 3 December).** The original diagrams still show the rover design (see section 3).
 
 ## 1. The project in brief
 
