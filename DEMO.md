@@ -1,0 +1,77 @@
+# Running the TerrainX demo
+
+```
+Phone (TerrainX Capture) --Wi-Fi, UDP 5000--> Relay (laptop) --UDP 5001--> Unity viewer
+```
+
+## Network (do this first)
+
+The phone and laptop must be able to reach each other. This worked on the `EACCESS 23` Wi-Fi on 2 December. On another network, if the relay receives nothing, use the **phone's hotspot** and try turning off VPNs such as Cloudflare WARP.
+
+Switching away from the phone app stops the stream; tap **START** again.
+
+## 1. Relay
+
+In PowerShell:
+
+```powershell
+cd D:\Projects\TerrainX\relay
+```
+
+```powershell
+go build -o bin/ ./cmd/...
+```
+
+```powershell
+.\bin\relay.exe
+```
+
+If Windows Firewall asks, allow access for the network type you are on (a hotspot usually counts as **Public**). The relay prints the laptop's IP addresses; use the one marked **Wi-Fi**.
+
+## 2. Viewer
+
+Open `CameraRenderer` in Unity, open `Assets/Scenes/SampleScene`, press **Play**, then click in the Game view.
+
+| Control | Action |
+|---|---|
+| Right mouse | Look around |
+| W A S D, Q E | Move, down, up |
+| Shift | Move faster |
+| C | Clear the map |
+| - and = | Point size |
+| F | Reset the view |
+
+## 3. Phone
+
+1. Open **TerrainX Capture** and allow the camera.
+2. Wait for `AR session: SessionTracking`.
+3. Tap **Laptop IP**, type the address the relay printed, and close the keyboard.
+4. Tap **START**.
+5. Move slowly, pointing at textured things from 0.5 to 4 m away.
+
+## Backup without the phone
+
+With the relay and viewer running, in a second terminal:
+
+```powershell
+cd D:\Projects\TerrainX\relay
+```
+
+```powershell
+.\bin\fakesender.exe -addr 127.0.0.1:5000 -duration 60s
+```
+
+This streams a **synthetic** room. Say so if you show it.
+
+## If nothing appears
+
+| Symptom | Check |
+|---|---|
+| Relay prints nothing after START | Same network? Correct IP? Firewall allowed? VPN off? |
+| Relay shows packets, viewer says waiting | Is Unity in Play mode? Is another program using port 5001? |
+| Phone says sending but 0 points | Move the phone; avoid blank walls and darkness |
+| Map looks doubled or smeared | Tracking drifted: press C and scan again, more slowly |
+
+## Installing the app again
+
+The APK is `CaptureApp\Build\TerrainXCapture.apk`. Rebuild it from the Unity menu **TerrainX > Build Android APK** in the `CaptureApp` project.

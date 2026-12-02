@@ -1,0 +1,7 @@
+{
+  "name": "com.terrainx.protocol",
+  "version": "0.1.0",
+  "displayName": "TerrainX Protocol",
+  "description": "Encoder and decoder for the TerrainX points packet, shared by the viewer and the capture app.",
+  "unity": "6000.0"
+}

@@ -1,0 +1,68 @@
+# Unity (applies to each project folder: CameraRenderer, CaptureApp)
+/*/[Ll]ibrary/
+/*/[Tt]emp/
+/*/[Oo]bj/
+/*/[Bb]uild/
+/*/[Bb]uilds/
+/*/[Ll]ogs/
+/*/[Uu]ser[Ss]ettings/
+/*/[Mm]emoryCaptures/
+/*/[Rr]ecordings/
+/*/.utmp/
+
+# Unity Version Control (Plastic) workspace data; this repo uses Git
+.plastic/
+
+# Generated IDE files
+.vs/
+.vscode/
+.idea/
+.gradle/
+.consulo/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.unityproj
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pdb.meta
+*.mdb.meta
+*.pidb.meta
+
+# Unity build output and crash data
+*.apk
+*.aab
+*.unitypackage
+sysinfo.txt
+crashlytics-build.properties
+~UnityDirMonSyncFile~*
+
+# Go relay
+/relay/bin/
+*.exe
+*.test
+*.out
+
+# Session recordings
+/relay/recordings/
+*.txrec
+
+# Local secrets and settings
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
