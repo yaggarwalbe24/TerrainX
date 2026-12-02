@@ -50,6 +50,18 @@ Soft splats are drawn live from the depth points. They are **not** trained Gauss
 
 The viewer starts with confidence 100, 2 sightings and a 3 m range. Changing a filter rebuilds the map from the packets already received (the latest 200,000), with a short pause on long scans. If a map looks too thin, lower the confidence or press 1.
 
+### Viewer without the Unity editor
+
+Build it once from the Unity menu **TerrainX > Build Windows Viewer** in the `CameraRenderer` project. Then, with the relay running:
+
+```powershell
+D:\Projects\TerrainX\CameraRenderer\Build\TerrainXViewer\TerrainXViewer.exe
+```
+
+The controls are the same. Close the window to quit. Only one viewer can use port 5001, so stop Play mode in Unity first.
+
+To give it to someone else, zip the `TerrainXViewer` folder without the `...BackUpThisFolder_ButDontShipItWithYourGame` folder. If the viewer runs on a different computer from the relay, start the relay with `-viewers VIEWER-IP:5001`.
+
 ## 3. Phone
 
 1. Open **TerrainX Capture** and allow the camera.

@@ -481,6 +481,13 @@ MonoBehaviour:
   pointSize: 0.03
   capacity: 1500000
   shader: {fileID: 4800000, guid: bdfc705086d53fc4993cbefa7b5a2ae0, type: 3}
+  splatShader: {fileID: 4800000, guid: 4351e381e0c2c4d4182880e61857a01d, type: 3}
+  pathShader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+  splats: 1
+  filtering: 1
+  minConfidence: 100
+  minSightings: 2
+  maxRange: 3
 --- !u!4 &1442574967
 Transform:
   m_ObjectHideFlags: 0

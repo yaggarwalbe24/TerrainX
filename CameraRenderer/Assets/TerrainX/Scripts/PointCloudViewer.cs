@@ -18,6 +18,8 @@ public class PointCloudViewer : MonoBehaviour
     public int capacity = 1_500_000;
     public Shader shader;
     public Shader splatShader;
+    [Tooltip("Assigned in the scene so that player builds include it.")]
+    public Shader pathShader;
     [Tooltip("Draw soft splats instead of hard points (G switches).")]
     public bool splats = true;
 
@@ -332,7 +334,7 @@ public class PointCloudViewer : MonoBehaviour
     LineRenderer CreatePath()
     {
         var line = new GameObject("Camera Path").AddComponent<LineRenderer>();
-        line.material = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = Color.yellow };
+        line.material = new Material(pathShader != null ? pathShader : Shader.Find("Universal Render Pipeline/Unlit")) { color = Color.yellow };
         line.widthMultiplier = 0.02f;
         line.positionCount = 0;
         return line;
